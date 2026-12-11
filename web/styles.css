@@ -6,3 +6,105 @@
 @media(max-width:1050px) and (min-width:761px){.reading-layout{grid-template-columns:230px minmax(0,1fr);gap:16px;padding:0 24px}.reader{padding:20px 32px}.book-heading{padding:0 24px}.site-footer{padding-left:24px;padding-right:24px}}
 @media(max-width:760px){:root{--font-size:18px}.garden{background-position:right top}.site-header{padding:18px 20px;position:relative;gap:12px}.brand{font-size:17px;gap:10px}.brand-mark{width:36px;height:36px;font-size:25px}.brand small{font-size:9px;letter-spacing:1px}.header-note{display:none}.mobile-menu{display:block;min-height:44px;padding:10px 12px;border:1px solid #d5dec15c;border-radius:8px;background:#405438b3;color:#f9f6e9;font-size:15px}.mobile-menu span{font-size:12px;margin-left:4px}.book-heading{margin:18px 0 25px;padding:0 24px}.book-heading .eyebrow{font-size:9px;letter-spacing:2px}.book-heading h1{font-size:36px;letter-spacing:3px;margin:14px 0 10px}.book-heading p{font-size:12px;line-height:1.9;margin:0}.book-meta{font-size:10px;margin-top:14px}.mobile-break{display:block}.reading-layout{display:block;padding:0 8px}.reader{padding:14px 22px 24px;border-radius:14px;min-height:60vh}.reader-toolbar{padding-bottom:10px;font-size:10px}.font-controls{gap:0}.font-controls button{font-size:16px;min-width:40px}.chapter-kicker{margin-top:26px;font-size:11px}.reader h2{font-size:28px;letter-spacing:1px}.chapter-subtitle{font-size:12px}.chapter-divider{margin:20px 0 26px}.prose{line-height:2;letter-spacing:.2px}.prose p{margin-bottom:1.3em}.prose p.note{padding:12px}.chapter-navigation{position:sticky;bottom:0;z-index:5;background:var(--paper);margin:28px -10px -10px;padding:12px 4px max(12px,env(safe-area-inset-bottom));border-radius:0 0 10px 10px;gap:8px;box-shadow:0 -8px 14px #f6f2e7dd;font-size:13px}.chapter-navigation button{padding:10px 16px}.chapter-button{padding:10px 12px;background:#e8ebdc}.chapter-button:last-child{background:#dce4cc}.reading-end{margin:25px 0 8px}.site-footer{margin:22px 0 0;padding:0 24px 24px;flex-wrap:wrap;gap:8px 16px;font-size:10px}.site-footer span:nth-child(2){margin-left:auto}.site-footer a{width:100%}.contents{position:fixed;top:0;bottom:0;left:0;width:min(330px,88vw);max-height:100dvh;border-radius:0 18px 18px 0;z-index:40;padding:28px 18px max(22px,env(safe-area-inset-bottom));transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s;background:#f0f1e7;box-shadow:20px 0 60px #15221240}.contents.open{transform:translateX(0);visibility:visible}.close-menu{display:block;align-self:flex-start;font-size:28px;min-width:44px;min-height:44px;background:transparent}.backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:30;background:#1b2b1d80;backdrop-filter:blur(3px)}body.menu-open{overflow:hidden}.resume-banner{font-size:11px;padding:8px 10px}.resume-banner span{max-width:55%}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.featured-book {
+  width: min(calc(100% - 24px), 1196px);
+  margin: 0 auto 26px;
+}
+.featured-book-card {
+  display: grid;
+  grid-template-columns: minmax(108px, 152px) minmax(0, 1fr);
+  gap: clamp(18px, 4vw, 50px);
+  align-items: center;
+  padding: clamp(14px, 2.7vw, 28px);
+  border: 1px solid #e6edda55;
+  border-radius: 15px;
+  color: #fbf6e7;
+  background: linear-gradient(115deg, #102620, #263b33 65%, #30453c);
+  box-shadow: 0 12px 38px #182a2266;
+}
+.featured-book-card:hover .featured-read {
+  background: #f8e8c4;
+}
+.featured-book-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 7px 20px #07130e99;
+}
+.featured-book-info {
+  min-width: 0;
+}
+.featured-genre {
+  margin: 0;
+  color: #f0dbaf;
+  font-size: .88rem;
+  letter-spacing: .08em;
+}
+.featured-book-info h2 {
+  margin: 8px 0 10px;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  font-size: clamp(1.8rem, 4vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+.featured-summary {
+  max-width: 29em;
+  margin: 0 0 16px;
+  color: #f0f1e8;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.featured-read {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: #e9d6aa;
+  color: #242f23;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.chapter-group + .chapter-group {
+  margin-top: 14px;
+  border-top: 1px solid #d7ddcb;
+}
+.chapter-group h3 {
+  margin: 12px 10px 6px;
+  color: #465541;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.prose blockquote {
+  margin: 0 0 1.35em;
+  padding: .6em .9em;
+  border-inline-start: 2px solid #859d80;
+  background: #e6eadc;
+}
+@media (max-width: 760px) {
+  .featured-book {
+    width: calc(100% - 32px);
+    margin-bottom: 20px;
+  }
+  .featured-book-card {
+    grid-template-columns: clamp(88px, 26vw, 132px) minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .featured-book-info h2 {
+    margin: 5px 0 7px;
+    font-size: clamp(1.45rem, 5.7vw, 2.4rem);
+    letter-spacing: .04em;
+  }
+  .featured-summary {
+    margin-bottom: 10px;
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+  .featured-read {
+    padding-inline: 10px;
+  }
+}

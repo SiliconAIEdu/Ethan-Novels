@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#47583b">
-  <meta name="description" content="在绿意与暖光之间，慢慢读《潮涌双城记》。Ethan 的在线书房，支持手机与电脑阅读。">
+  <meta name="description" content="Ethan 的在线书房。阅读《潮涌双城记》与新篇《城南有灵》，支持手机与电脑阅读。">
   <title>潮涌双城记 · Ethan 的书房</title>
   <style>/* INLINE_STYLES */</style>
 </head>
@@ -16,17 +16,29 @@
     <span class="header-note">一卷故事，一刻安宁</span>
     <button class="mobile-menu" id="menu-toggle" aria-expanded="false" aria-controls="contents">☰ <span>目录</span></button>
   </header>
+  <section class="featured-book" id="featured-book" aria-label="新篇">
+    <a class="featured-book-card" href="#chapter/chengnan-001">
+      <img src="assets/chengnan-cover.jpg" width="640" height="960" alt="">
+      <div class="featured-book-info">
+        <p class="featured-genre">新篇 · 现代玄幻</p>
+        <h2>城南有灵</h2>
+        <p class="featured-summary">二十二岁的许照川靠算卦糊口。那晚，天桥外的雨停在了半空，摊布底下的祖传旧书自己翻开了。</p>
+        <span class="featured-read">阅读第一章</span>
+      </div>
+    </a>
+  </section>
   <section class="book-heading" aria-label="小说介绍">
-    <span class="eyebrow">ETHAN NOVELS · 经济学小说</span>
-    <h1>潮涌双城记<span class="title-dot">。</span></h1>
-    <p>两条江流，两座城的回响。<br class="mobile-break">让故事陪你，慢慢走一段。</p>
+    <span class="eyebrow" id="book-genre">ETHAN NOVELS · 经济学小说</span>
+    <h1><span id="book-title">潮涌双城记</span><span class="title-dot">。</span></h1>
+    <p id="main-summary">两条江流，两座城的回响。<br class="mobile-break">让故事陪你，慢慢走一段。</p>
+    <p id="companion-summary" hidden>雨停在天桥外。许照川第一次看见了灵气。</p>
     <div class="book-meta"><span>持续连载</span><span id="chapter-count"></span></div>
   </section>
   <button class="backdrop" id="backdrop" aria-label="关闭章节目录" hidden></button>
   <div class="reading-layout">
     <aside class="contents" id="contents" aria-label="章节目录">
       <div class="contents-heading"><div><span class="eyebrow">CONTENTS</span><h2>翻开这一页</h2></div><button class="close-menu" id="close-menu" aria-label="关闭目录">×</button></div>
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="chapter-search" type="search" placeholder="查找章节或标题" aria-label="查找章节或标题"></label>
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="chapter-search" type="search" placeholder="查找书名或章节" aria-label="查找书名或章节"></label>
       <nav id="chapter-list" aria-label="小说章节"></nav>
       <p id="no-results" hidden>没有找到相关章节，试试其他关键词。</p>
       <p class="contents-note">故事还在继续，未刊章节会陆续补上。</p>
