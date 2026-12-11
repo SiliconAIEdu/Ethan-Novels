@@ -108,3 +108,23 @@
     padding-inline: 10px;
   }
 }
+
+.chapter-cover {
+  grid-template-columns: clamp(96px, 24vw, 138px) minmax(0, 1fr);
+  margin-top: 22px;
+}
+.chapter-cover-title {
+  margin: 7px 0 10px;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  font-size: clamp(1.5rem, 5vw, 2.8rem);
+  letter-spacing: .06em;
+}
+.chapter-cover-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f0dbaf;
+  font-size: .9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

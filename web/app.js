@@ -96,6 +96,8 @@
     const bookChapters = chaptersByBook.get(ch.book);
     const bookIndex = bookChapters.indexOf(ch);
     $('featured-book').hidden = index >= 0;
+    const cover = $('chapter-cover');
+    cover.hidden = ch.slug !== cover.dataset.chapter;
     $('book-title').textContent = ch.book;
     $('book-genre').textContent = isMain ? 'ETHAN NOVELS · 经济学小说' : '新篇 · 现代玄幻';
     $('main-summary').hidden = !isMain;
