@@ -76,16 +76,6 @@
   font-size: .9rem;
   font-weight: 600;
 }
-.chapter-group + .chapter-group {
-  margin-top: 14px;
-  border-top: 1px solid #d7ddcb;
-}
-.chapter-group h3 {
-  margin: 12px 10px 6px;
-  color: #465541;
-  font-size: .875rem;
-  font-weight: 600;
-}
 .prose blockquote {
   margin: 0 0 1.35em;
   padding: .6em .9em;
@@ -136,6 +126,167 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.site-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  max-width: none;
+  padding-block: 12px;
+  gap: 10px;
+  background: #364732f5;
+  border-bottom: 1px solid #e3eadf25;
+}
+.header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+}
+.book-switch {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid #d8e3bd80;
+  border-radius: 8px;
+  background: #e5efd51a;
+  color: #fffcec;
+  font-size: .875rem;
+}
+.book-switch:hover {
+  background: #e5efd536;
+}
+.book-switch-icon {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 19px;
+  height: 15px;
+}
+.book-switch-icon::before,
+.book-switch-icon::after {
+  content: "";
+  border: 1.5px solid currentColor;
+}
+.book-switch-icon::before {
+  border-radius: 3px 2px 0 3px;
+}
+.book-switch-icon::after {
+  border-radius: 2px 3px 3px 0;
+}
+.reader {
+  scroll-margin-top: 82px;
+}
+.book-picker {
+  width: min(calc(100% - 32px), 480px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #d9dec8;
+  border-radius: 14px;
+  background: #f6f2e7;
+  color: var(--ink);
+  box-shadow: 0 18px 60px #101d13a0;
+}
+.book-picker::backdrop {
+  background: #15251cb0;
+}
+body:has(.book-picker[open]) {
+  overflow: hidden;
+}
+.book-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 10px;
+}
+.book-picker-heading h2 {
+  margin: 0;
+  font-size: 1.22rem;
+}
+.book-picker-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 1.6rem;
+}
+.book-picker-close:hover {
+  background: #e7eadb;
+}
+.book-picker-list {
+  display: grid;
+  gap: 8px;
+}
+.book-option {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 8px;
+  border: 1px solid #d6ddca;
+  border-radius: 9px;
+  background: #fcfaf0;
+  text-align: left;
+}
+.book-option:hover {
+  background: #e8eddf;
+}
+.book-option img {
+  width: 46px;
+  height: 61px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.book-option-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.book-option-text strong {
+  font-size: 1rem;
+}
+.book-option-text > span {
+  font-size: .875rem;
+  color: #576450;
+}
+.book-option[aria-current="true"] {
+  border-color: #728765;
+  background: #e8eddf;
+}
+.book-option-current {
+  margin-inline-end: 5px;
+  color: #445d39;
+  font-size: .875rem;
+}
+@media (max-width: 760px) {
+  .site-header {
+    padding: 10px 16px;
+  }
+  .book-switch {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .book-switch {
+    padding-inline: 7px;
+  }
+  .book-switch-label {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .contents {
+    top: 82px;
+    max-height: calc(100dvh - 98px);
+  }
+}
 </style>
 </head>
 <body>
@@ -143,9 +294,29 @@
   <div class="garden" aria-hidden="true"></div>
   <header class="site-header">
     <a class="brand" href="#" aria-label="返回书房首页"><span class="brand-mark" aria-hidden="true">E.</span><span>Ethan 的书房<small>给自己一点慢下来的时间</small></span></a>
-    <span class="header-note">一卷故事，一刻安宁</span>
-    <button class="mobile-menu" id="menu-toggle" aria-expanded="false" aria-controls="contents">☰ <span>目录</span></button>
+    <div class="header-actions">
+      <button class="book-switch" id="book-switch" type="button" aria-label="切换书籍" aria-haspopup="dialog" aria-controls="book-picker" title="切换书籍"><span class="book-switch-icon" aria-hidden="true"></span><span class="book-switch-label">切换书籍</span></button>
+      <button class="mobile-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="contents">☰ <span>目录</span></button>
+    </div>
   </header>
+  <dialog class="book-picker" id="book-picker" aria-labelledby="book-picker-title">
+    <div class="book-picker-heading">
+      <h2 id="book-picker-title">切换书籍</h2>
+      <form method="dialog"><button type="submit" class="book-picker-close" aria-label="关闭书籍选择">×</button></form>
+    </div>
+    <div class="book-picker-list">
+      <button type="button" class="book-option" data-book="潮涌双城记">
+        <img src="assets/reading-garden.jpg" alt="">
+        <span class="book-option-text"><strong>潮涌双城记</strong><span>经济学小说</span></span>
+        <span class="book-option-current" hidden>在读</span>
+      </button>
+      <button type="button" class="book-option" data-book="城南有灵">
+        <img src="assets/chengnan-cover.jpg" width="640" height="960" alt="">
+        <span class="book-option-text"><strong>城南有灵</strong><span>现代玄幻</span></span>
+        <span class="book-option-current" hidden>在读</span>
+      </button>
+    </div>
+  </dialog>
   <section class="featured-book" id="featured-book" aria-label="新篇">
     <a class="featured-book-card" href="#chapter/chengnan-001">
       <img src="assets/chengnan-cover.jpg" width="640" height="960" alt="">
@@ -168,7 +339,7 @@
   <div class="reading-layout">
     <aside class="contents" id="contents" aria-label="章节目录">
       <div class="contents-heading"><div><span class="eyebrow">CONTENTS</span><h2>翻开这一页</h2></div><button class="close-menu" id="close-menu" aria-label="关闭目录">×</button></div>
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="chapter-search" type="search" placeholder="查找书名或章节" aria-label="查找书名或章节"></label>
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="chapter-search" type="search" placeholder="查找章节或标题" aria-label="查找章节或标题"></label>
       <nav id="chapter-list" aria-label="小说章节"></nav>
       <p id="no-results" hidden>没有找到相关章节，试试其他关键词。</p>
       <p class="contents-note">故事还在继续，未刊章节会陆续补上。</p>
@@ -198,16 +369,28 @@
   const chapters = JSON.parse(document.getElementById('novel-data').textContent);
   const $ = id => document.getElementById(id);
   const mainBook = chapters[0].book;
-  const books = [...new Set(chapters.map(ch => ch.book))].reverse();
+  const books = [...new Set(chapters.map(ch => ch.book))];
   const chaptersByBook = new Map(books.map(book => [book, chapters.filter(ch => ch.book === book)]));
   const smallScreen = matchMedia('(max-width:760px)');
   const storage = {get(key) {try {return localStorage.getItem(key);} catch {return null;}}, set(key,value) {try {localStorage.setItem(key,value);} catch {}}};
   let current = 0, frame = 0, restorePending = false;
   let fontSize = Number(storage.get('ethan-font-size')) || (smallScreen.matches ? 18 : 19);
-  let saved = null;
-  try {saved = JSON.parse(storage.get('ethan-reading'));} catch {}
-  if (!saved || !chaptersByBook.get(mainBook).some(ch => ch.slug === saved.slug)) saved = null;
-  const initialSaved = saved;
+  const picker = $('book-picker');
+  const bookOptions = [...picker.querySelectorAll('.book-option')];
+  const header = document.querySelector('.site-header');
+  let directoryBook;
+  let links = [];
+
+  function progressKey(book) {
+    return book === mainBook ? 'ethan-reading' : 'ethan-reading-' + chaptersByBook.get(book)[0].slug;
+  }
+  function savedProgress(book) {
+    let saved;
+    try {saved = JSON.parse(storage.get(progressKey(book)));} catch {}
+    const chapter = chaptersByBook.get(book).find(ch => ch.slug === saved?.slug);
+    return chapter ? {chapter, fraction: saved.fraction} : null;
+  }
+  const initialSaved = savedProgress(mainBook);
   function titleParts(ch) {
     const [label,...rest] = ch.title.split('：');
     const [title,...subtitle] = rest.join('：').split('——');
@@ -219,11 +402,15 @@
     const t = titleParts(ch);
     return `<a class="chapter-link" href="${href(ch)}" data-slug="${ch.slug}" data-search="${escapeHTML(ch.book + ' ' + ch.title + ' ' + ch.chapter)}"><span class="chapter-number">${ch.chapter ? String(ch.chapter).padStart(2,'0') : '序'}</span><span class="chapter-link-title">${escapeHTML(t.title)}${t.subtitle ? `<small>${escapeHTML(t.subtitle)}</small>` : ''}</span></a>`;
   }
-  $('chapter-list').innerHTML = books.map(book =>
-    `<div class="chapter-group"><h3>${escapeHTML(book)}</h3>${chaptersByBook.get(book).map(chapterLink).join('')}</div>`
-  ).join('');
-  const links = [...$('chapter-list').querySelectorAll('.chapter-link')];
-  const groups = [...$('chapter-list').querySelectorAll('.chapter-group')];
+  function setDirectory(book) {
+    if (directoryBook === book) return;
+    directoryBook = book;
+    $('chapter-list').innerHTML = chaptersByBook.get(book).map(chapterLink).join('');
+    links = [...$('chapter-list').querySelectorAll('.chapter-link')];
+    $('chapter-search').value = '';
+    $('chapter-list').scrollTop = 0;
+    filterChapters();
+  }
   function closeMenu(focus = false) {
     $('contents').classList.remove('open'); $('backdrop').hidden = true;
     document.body.classList.remove('menu-open'); $('menu-toggle').setAttribute('aria-expanded','false');
@@ -256,7 +443,6 @@
   function filterChapters() {
     const query = $('chapter-search').value.trim().toLowerCase();
     links.forEach(link => link.hidden = !link.dataset.search.toLowerCase().includes(query));
-    for (const group of groups) group.hidden = !group.querySelector('.chapter-link:not([hidden])');
     $('no-results').hidden = links.some(link => !link.hidden);
   }
   $('chapter-search').addEventListener('input',filterChapters);
@@ -301,6 +487,13 @@
     const kicker = isMain ? t.label : ch.book + ' · ' + t.label;
     $('chapter-content').innerHTML = `<p class="chapter-kicker">${escapeHTML(kicker)}</p><h2 id="chapter-title">${escapeHTML(t.title)}</h2>${t.subtitle ? `<p class="chapter-subtitle">${escapeHTML(t.subtitle)}</p>` : ''}<div class="chapter-divider" aria-hidden="true"></div><div class="prose">${ch.paragraphs.map(formatParagraph).join('')}</div>`;
     document.title = index < 0 ? 'Ethan 的书房' : ch.title + ' · ' + ch.book;
+    setDirectory(ch.book);
+    bookOptions.forEach(option => {
+      const active = option.dataset.book === ch.book;
+      if (active) option.setAttribute('aria-current','true');
+      else option.removeAttribute('aria-current');
+      option.querySelector('.book-option-current').hidden = !active;
+    });
     $('reading-position').textContent = `${String(bookIndex+1).padStart(2,'0')} / ${bookChapters.length} 篇 · 约 ${Math.max(1,Math.ceil(ch.characters / 450))} 分钟`;
     links.forEach(link => link.dataset.slug === ch.slug ? link.setAttribute('aria-current','page') : link.removeAttribute('aria-current'));
     setNavigation('previous',bookChapters[bookIndex-1]);setNavigation('next',bookChapters[bookIndex+1]);
@@ -310,16 +503,19 @@
     if (scroll) {$('reader').scrollIntoView({block:'start'});$('reader').focus({preventScroll:true});}
     updateProgress();
   }
+  function readingRange(article) {
+    return Math.max(1, article.offsetHeight - innerHeight * .5);
+  }
   function position() {
     const article=$('chapter-content');
-    return Math.max(0,Math.min(1,-article.getBoundingClientRect().top / Math.max(1,article.offsetHeight - innerHeight * .5)));
+    return Math.max(0, Math.min(1, (header.offsetHeight - article.getBoundingClientRect().top) / readingRange(article)));
   }
   function updateProgress() {
     frame=0;
     const fraction=position();$('progress-bar').style.width = (fraction*100)+'%';
     const chapter = chapters[current];
-    if (chapter.book === mainBook && !restorePending && $('resume-banner').hidden) {
-      storage.set('ethan-reading',JSON.stringify({slug:chapter.slug,fraction}));
+    if (!restorePending && $('resume-banner').hidden) {
+      storage.set(progressKey(chapter.book), JSON.stringify({slug:chapter.slug,fraction}));
     }
   }
   function scheduleProgress() {if (!frame) frame=requestAnimationFrame(updateProgress);}
@@ -331,17 +527,41 @@
     const link=event.target.closest('a');
     if (link && link.hash === location.hash) {closeMenu();$('reader').scrollIntoView();$('reader').focus({preventScroll:true});}
   });
-  $('resume-button').onclick = () => {
-    if (!initialSaved) return;
-    restorePending=true;
-    history.replaceState(null,'',href(initialSaved));render(false);
+  function openChapter(chapter, savedFraction = 0, replaceHistory = false) {
+    restorePending = true;
+    if (replaceHistory) history.replaceState(null, '', href(chapter));
+    else history.pushState(null, '', href(chapter));
+    render(false);
     requestAnimationFrame(() => {
-      const article=$('chapter-content');
-      const fraction=Number.isFinite(initialSaved.fraction) ? Math.max(0,Math.min(1,initialSaved.fraction)) : 0;
-      scrollTo(0,scrollY+article.getBoundingClientRect().top+fraction*Math.max(1,article.offsetHeight-innerHeight*.5));
-      restorePending=false;updateProgress();
+      const fraction = Number.isFinite(savedFraction) ? Math.max(0, Math.min(1, savedFraction)) : 0;
+      const article = $('chapter-content');
+      if (fraction > 0) {
+        scrollTo(0, scrollY + article.getBoundingClientRect().top - header.offsetHeight + fraction * readingRange(article));
+      } else {
+        $('reader').scrollIntoView({block:'start'});
+      }
+      $('reader').focus({preventScroll:true});
+      restorePending = false;
+      updateProgress();
     });
+  }
+  $('resume-button').onclick = () => {
+    if (initialSaved) openChapter(initialSaved.chapter, initialSaved.fraction, true);
   };
+  $('book-switch').onclick = () => {
+    closeMenu();
+    picker.showModal();
+  };
+  bookOptions.forEach(option => {
+    option.onclick = () => {
+      const book = option.dataset.book;
+      picker.close();
+      if (book === chapters[current].book && location.hash) return;
+      updateProgress();
+      const saved = savedProgress(book);
+      openChapter(saved?.chapter ?? chaptersByBook.get(book)[0], saved?.fraction);
+    };
+  });
   render(Boolean(location.hash));
 })();
 </script>

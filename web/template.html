@@ -13,9 +13,29 @@
   <div class="garden" aria-hidden="true"></div>
   <header class="site-header">
     <a class="brand" href="#" aria-label="返回书房首页"><span class="brand-mark" aria-hidden="true">E.</span><span>Ethan 的书房<small>给自己一点慢下来的时间</small></span></a>
-    <span class="header-note">一卷故事，一刻安宁</span>
-    <button class="mobile-menu" id="menu-toggle" aria-expanded="false" aria-controls="contents">☰ <span>目录</span></button>
+    <div class="header-actions">
+      <button class="book-switch" id="book-switch" type="button" aria-label="切换书籍" aria-haspopup="dialog" aria-controls="book-picker" title="切换书籍"><span class="book-switch-icon" aria-hidden="true"></span><span class="book-switch-label">切换书籍</span></button>
+      <button class="mobile-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="contents">☰ <span>目录</span></button>
+    </div>
   </header>
+  <dialog class="book-picker" id="book-picker" aria-labelledby="book-picker-title">
+    <div class="book-picker-heading">
+      <h2 id="book-picker-title">切换书籍</h2>
+      <form method="dialog"><button type="submit" class="book-picker-close" aria-label="关闭书籍选择">×</button></form>
+    </div>
+    <div class="book-picker-list">
+      <button type="button" class="book-option" data-book="潮涌双城记">
+        <img src="assets/reading-garden.jpg" alt="">
+        <span class="book-option-text"><strong>潮涌双城记</strong><span>经济学小说</span></span>
+        <span class="book-option-current" hidden>在读</span>
+      </button>
+      <button type="button" class="book-option" data-book="城南有灵">
+        <img src="assets/chengnan-cover.jpg" width="640" height="960" alt="">
+        <span class="book-option-text"><strong>城南有灵</strong><span>现代玄幻</span></span>
+        <span class="book-option-current" hidden>在读</span>
+      </button>
+    </div>
+  </dialog>
   <section class="featured-book" id="featured-book" aria-label="新篇">
     <a class="featured-book-card" href="#chapter/chengnan-001">
       <img src="assets/chengnan-cover.jpg" width="640" height="960" alt="">
@@ -38,7 +58,7 @@
   <div class="reading-layout">
     <aside class="contents" id="contents" aria-label="章节目录">
       <div class="contents-heading"><div><span class="eyebrow">CONTENTS</span><h2>翻开这一页</h2></div><button class="close-menu" id="close-menu" aria-label="关闭目录">×</button></div>
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="chapter-search" type="search" placeholder="查找书名或章节" aria-label="查找书名或章节"></label>
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="chapter-search" type="search" placeholder="查找章节或标题" aria-label="查找章节或标题"></label>
       <nav id="chapter-list" aria-label="小说章节"></nav>
       <p id="no-results" hidden>没有找到相关章节，试试其他关键词。</p>
       <p class="contents-note">故事还在继续，未刊章节会陆续补上。</p>

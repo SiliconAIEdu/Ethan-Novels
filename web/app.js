@@ -3,16 +3,28 @@
   const chapters = JSON.parse(document.getElementById('novel-data').textContent);
   const $ = id => document.getElementById(id);
   const mainBook = chapters[0].book;
-  const books = [...new Set(chapters.map(ch => ch.book))].reverse();
+  const books = [...new Set(chapters.map(ch => ch.book))];
   const chaptersByBook = new Map(books.map(book => [book, chapters.filter(ch => ch.book === book)]));
   const smallScreen = matchMedia('(max-width:760px)');
   const storage = {get(key) {try {return localStorage.getItem(key);} catch {return null;}}, set(key,value) {try {localStorage.setItem(key,value);} catch {}}};
   let current = 0, frame = 0, restorePending = false;
   let fontSize = Number(storage.get('ethan-font-size')) || (smallScreen.matches ? 18 : 19);
-  let saved = null;
-  try {saved = JSON.parse(storage.get('ethan-reading'));} catch {}
-  if (!saved || !chaptersByBook.get(mainBook).some(ch => ch.slug === saved.slug)) saved = null;
-  const initialSaved = saved;
+  const picker = $('book-picker');
+  const bookOptions = [...picker.querySelectorAll('.book-option')];
+  const header = document.querySelector('.site-header');
+  let directoryBook;
+  let links = [];
+
+  function progressKey(book) {
+    return book === mainBook ? 'ethan-reading' : 'ethan-reading-' + chaptersByBook.get(book)[0].slug;
+  }
+  function savedProgress(book) {
+    let saved;
+    try {saved = JSON.parse(storage.get(progressKey(book)));} catch {}
+    const chapter = chaptersByBook.get(book).find(ch => ch.slug === saved?.slug);
+    return chapter ? {chapter, fraction: saved.fraction} : null;
+  }
+  const initialSaved = savedProgress(mainBook);
   function titleParts(ch) {
     const [label,...rest] = ch.title.split('：');
     const [title,...subtitle] = rest.join('：').split('——');
@@ -24,11 +36,15 @@
     const t = titleParts(ch);
     return `<a class="chapter-link" href="${href(ch)}" data-slug="${ch.slug}" data-search="${escapeHTML(ch.book + ' ' + ch.title + ' ' + ch.chapter)}"><span class="chapter-number">${ch.chapter ? String(ch.chapter).padStart(2,'0') : '序'}</span><span class="chapter-link-title">${escapeHTML(t.title)}${t.subtitle ? `<small>${escapeHTML(t.subtitle)}</small>` : ''}</span></a>`;
   }
-  $('chapter-list').innerHTML = books.map(book =>
-    `<div class="chapter-group"><h3>${escapeHTML(book)}</h3>${chaptersByBook.get(book).map(chapterLink).join('')}</div>`
-  ).join('');
-  const links = [...$('chapter-list').querySelectorAll('.chapter-link')];
-  const groups = [...$('chapter-list').querySelectorAll('.chapter-group')];
+  function setDirectory(book) {
+    if (directoryBook === book) return;
+    directoryBook = book;
+    $('chapter-list').innerHTML = chaptersByBook.get(book).map(chapterLink).join('');
+    links = [...$('chapter-list').querySelectorAll('.chapter-link')];
+    $('chapter-search').value = '';
+    $('chapter-list').scrollTop = 0;
+    filterChapters();
+  }
   function closeMenu(focus = false) {
     $('contents').classList.remove('open'); $('backdrop').hidden = true;
     document.body.classList.remove('menu-open'); $('menu-toggle').setAttribute('aria-expanded','false');
@@ -61,7 +77,6 @@
   function filterChapters() {
     const query = $('chapter-search').value.trim().toLowerCase();
     links.forEach(link => link.hidden = !link.dataset.search.toLowerCase().includes(query));
-    for (const group of groups) group.hidden = !group.querySelector('.chapter-link:not([hidden])');
     $('no-results').hidden = links.some(link => !link.hidden);
   }
   $('chapter-search').addEventListener('input',filterChapters);
@@ -106,6 +121,13 @@
     const kicker = isMain ? t.label : ch.book + ' · ' + t.label;
     $('chapter-content').innerHTML = `<p class="chapter-kicker">${escapeHTML(kicker)}</p><h2 id="chapter-title">${escapeHTML(t.title)}</h2>${t.subtitle ? `<p class="chapter-subtitle">${escapeHTML(t.subtitle)}</p>` : ''}<div class="chapter-divider" aria-hidden="true"></div><div class="prose">${ch.paragraphs.map(formatParagraph).join('')}</div>`;
     document.title = index < 0 ? 'Ethan 的书房' : ch.title + ' · ' + ch.book;
+    setDirectory(ch.book);
+    bookOptions.forEach(option => {
+      const active = option.dataset.book === ch.book;
+      if (active) option.setAttribute('aria-current','true');
+      else option.removeAttribute('aria-current');
+      option.querySelector('.book-option-current').hidden = !active;
+    });
     $('reading-position').textContent = `${String(bookIndex+1).padStart(2,'0')} / ${bookChapters.length} 篇 · 约 ${Math.max(1,Math.ceil(ch.characters / 450))} 分钟`;
     links.forEach(link => link.dataset.slug === ch.slug ? link.setAttribute('aria-current','page') : link.removeAttribute('aria-current'));
     setNavigation('previous',bookChapters[bookIndex-1]);setNavigation('next',bookChapters[bookIndex+1]);
@@ -115,16 +137,19 @@
     if (scroll) {$('reader').scrollIntoView({block:'start'});$('reader').focus({preventScroll:true});}
     updateProgress();
   }
+  function readingRange(article) {
+    return Math.max(1, article.offsetHeight - innerHeight * .5);
+  }
   function position() {
     const article=$('chapter-content');
-    return Math.max(0,Math.min(1,-article.getBoundingClientRect().top / Math.max(1,article.offsetHeight - innerHeight * .5)));
+    return Math.max(0, Math.min(1, (header.offsetHeight - article.getBoundingClientRect().top) / readingRange(article)));
   }
   function updateProgress() {
     frame=0;
     const fraction=position();$('progress-bar').style.width = (fraction*100)+'%';
     const chapter = chapters[current];
-    if (chapter.book === mainBook && !restorePending && $('resume-banner').hidden) {
-      storage.set('ethan-reading',JSON.stringify({slug:chapter.slug,fraction}));
+    if (!restorePending && $('resume-banner').hidden) {
+      storage.set(progressKey(chapter.book), JSON.stringify({slug:chapter.slug,fraction}));
     }
   }
   function scheduleProgress() {if (!frame) frame=requestAnimationFrame(updateProgress);}
@@ -136,16 +161,40 @@
     const link=event.target.closest('a');
     if (link && link.hash === location.hash) {closeMenu();$('reader').scrollIntoView();$('reader').focus({preventScroll:true});}
   });
-  $('resume-button').onclick = () => {
-    if (!initialSaved) return;
-    restorePending=true;
-    history.replaceState(null,'',href(initialSaved));render(false);
+  function openChapter(chapter, savedFraction = 0, replaceHistory = false) {
+    restorePending = true;
+    if (replaceHistory) history.replaceState(null, '', href(chapter));
+    else history.pushState(null, '', href(chapter));
+    render(false);
     requestAnimationFrame(() => {
-      const article=$('chapter-content');
-      const fraction=Number.isFinite(initialSaved.fraction) ? Math.max(0,Math.min(1,initialSaved.fraction)) : 0;
-      scrollTo(0,scrollY+article.getBoundingClientRect().top+fraction*Math.max(1,article.offsetHeight-innerHeight*.5));
-      restorePending=false;updateProgress();
+      const fraction = Number.isFinite(savedFraction) ? Math.max(0, Math.min(1, savedFraction)) : 0;
+      const article = $('chapter-content');
+      if (fraction > 0) {
+        scrollTo(0, scrollY + article.getBoundingClientRect().top - header.offsetHeight + fraction * readingRange(article));
+      } else {
+        $('reader').scrollIntoView({block:'start'});
+      }
+      $('reader').focus({preventScroll:true});
+      restorePending = false;
+      updateProgress();
     });
+  }
+  $('resume-button').onclick = () => {
+    if (initialSaved) openChapter(initialSaved.chapter, initialSaved.fraction, true);
   };
+  $('book-switch').onclick = () => {
+    closeMenu();
+    picker.showModal();
+  };
+  bookOptions.forEach(option => {
+    option.onclick = () => {
+      const book = option.dataset.book;
+      picker.close();
+      if (book === chapters[current].book && location.hash) return;
+      updateProgress();
+      const saved = savedProgress(book);
+      openChapter(saved?.chapter ?? chaptersByBook.get(book)[0], saved?.fraction);
+    };
+  });
   render(Boolean(location.hash));
 })();
